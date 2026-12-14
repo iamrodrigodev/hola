@@ -7,13 +7,30 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/rodrigo-infanz%C3%B3n-acosta/",
 } as const;
 
-export const groups = {
-  Frameworks: {
-    Spring: "spring",
-    Angular: "angular",
-    React: "react",
-    "Next.js": "nextjs",
+export const groups = [
+  {
+    category: "Frameworks",
+    entries: [
+      ["Spring", "spring"],
+      ["Angular", "angular"],
+      ["React", "react"],
+      ["Next.js", "nextjs"],
+    ],
   },
-  Lenguajes: { TypeScript: "typescript", Java: "java", Go: "go-wordmark" },
-  DevOps: { Git: "git", GitHub: "github", "Microsoft Azure": "azure" },
-} as const;
+  {
+    category: "Lenguajes",
+    entries: [
+      ["TypeScript", "typescript"],
+      ["Java", "java"],
+      ["Go", "go-wordmark"],
+    ],
+  },
+  {
+    category: "DevOps",
+    entries: [
+      ["Git", "git"],
+      ["GitHub", "github"],
+      ["Microsoft Azure", "azure"],
+    ],
+  },
+] as const;

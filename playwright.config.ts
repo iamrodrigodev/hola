@@ -1,12 +1,11 @@
 import { defineConfig } from "@playwright/test";
 
-// biome-ignore lint/style/noDefaultExport: Playwright requires a default configuration.
 export default defineConfig({
   testDir: "tests",
-  use: { baseURL: "http://127.0.0.1:4337", channel: "chrome" },
+  use: { channel: "chrome" },
   webServer: {
-    command: "vite preview --strictPort --host 127.0.0.1 --port 4337",
-    url: "http://127.0.0.1:4337",
+    command: "node server.mts",
+    url: "http://127.0.0.1:8080",
     reuseExistingServer: false,
   },
   projects: [

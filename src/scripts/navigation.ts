@@ -4,10 +4,9 @@ export function setupNavigation(
 ): void {
   function toggleMenu(open: boolean): void {
     menu.setAttribute("aria-expanded", String(open));
-    nav.classList.toggle("open", open);
   }
   menu.addEventListener("click", () =>
-    toggleMenu(!nav.classList.contains("open")),
+    toggleMenu(menu.ariaExpanded !== "true"),
   );
   document.addEventListener("click", ({ target }) => {
     if (target instanceof Node && !menu.contains(target)) {
@@ -15,7 +14,7 @@ export function setupNavigation(
     }
   });
   document.addEventListener("keydown", ({ key }) => {
-    if (key === "Escape" && nav.classList.contains("open")) {
+    if (key === "Escape" && menu.ariaExpanded === "true") {
       toggleMenu(false);
       menu.focus();
     }
@@ -23,23 +22,27 @@ export function setupNavigation(
   const links = nav.querySelectorAll("a");
   const sections = Array.from(links, (link) => ({
     link,
-    section: document.getElementById(link.hash.slice(1)),
+    section: document.querySelector(link.hash),
   }));
-  function updateSection(): void {
+  function currentLink(): HTMLAnchorElement | undefined {
     const headerHeight = nav.closest("header")?.offsetHeight ?? 0;
     const bottom =
       globalThis.scrollY > 0 &&
       globalThis.innerHeight + globalThis.scrollY >=
         document.body.offsetHeight - 1;
-    let active = links[0];
+    let [active] = links;
     for (const { link, section } of sections) {
       if (section && section.getBoundingClientRect().top <= headerHeight + 1) {
         active = link;
       }
     }
     if (bottom && active?.hash !== location.hash) {
-      active = links[links.length - 1];
+      return Array.from(links).at(-1);
     }
+    return active;
+  }
+  function updateSection(): void {
+    const active = currentLink();
     for (const link of links) {
       if (link === active) {
         link.setAttribute("aria-current", "location");

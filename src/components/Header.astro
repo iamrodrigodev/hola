@@ -1,6 +1,9 @@
 ---
 import { profile } from "../profile.ts";
 import { CodeXml, Menu, X } from "@lucide/astro";
+const linkClasses =
+  "relative py-3.5 motion-safe:transition-colors duration-200 hover:text-accent aria-[current=location]:text-accent md:aria-[current=location]:after:absolute after:bottom-1.25 after:left-1/4 after:h-0.5 after:w-1/2 after:bg-current";
+const brandIconSize = 31;
 ---
 
 <header class="sticky top-0 z-20 border-b border-white/7 bg-night/95 backdrop-blur-md">
@@ -9,31 +12,37 @@ import { CodeXml, Menu, X } from "@lucide/astro";
       href="#inicio"
       class="flex items-center text-xl tracking-tight font-extrabold"
     >
-      <CodeXml class="text-accent mr-2" size={31} />
+      <CodeXml class="text-accent mr-2" size={brandIconSize} />
       <strong>
         {profile.brand.split(".")[0]}
-        <span>.dev</span>
+        <span class="text-accent">.dev</span>
       </strong>
     </a>
     <button
       type="button"
       id="menu"
-      class="md:hidden grid size-11 place-items-center order-last"
+      class="peer group md:hidden grid size-11 place-items-center order-last"
       aria-label="Menú"
       aria-controls="nav"
       aria-expanded="false"
     >
-      <Menu />
-      <X />
+      <Menu class="group-aria-expanded:hidden" />
+      <X class="hidden group-aria-expanded:block" />
     </button>
     <nav
       id="nav"
       aria-label="Principal"
-      class="text-sm font-semibold text-muted"
+      class="hidden max-md:peer-aria-expanded:grid max-md:absolute max-md:top-full max-md:left-0 max-md:w-full max-md:bg-night max-md:px-[5%] max-md:pt-2.5 max-md:pb-5.5 max-md:shadow-[0_16px_24px_#0005] md:flex md:items-center gap-6 min-[950px]:gap-10 text-sm font-semibold text-muted"
     >
-      <a href="#inicio">Inicio</a>
-      <a href="#tecnologias">Tecnologías</a>
-      <a href="#sobre-mi">Sobre mí</a>
+      <a class={linkClasses} href="#inicio">
+        Inicio
+      </a>
+      <a class={linkClasses} href="#tecnologias">
+        Tecnologías
+      </a>
+      <a class={linkClasses} href="#sobre-mi">
+        Sobre mí
+      </a>
     </nav>
   </div>
 </header>

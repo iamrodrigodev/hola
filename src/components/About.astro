@@ -1,4 +1,5 @@
 ---
+import SectionHeading from "./SectionHeading.astro";
 import { profile } from "../profile.ts";
 import SocialLink from "./SocialLink.astro";
 ---
@@ -8,11 +9,9 @@ import SocialLink from "./SocialLink.astro";
   class="wrap border-t border-white/10 py-18 grid md:grid-cols-[2fr_3fr] gap-7"
 >
   <div>
-    <p class="label">Sobre mí</p>
-    <h2>
-      {profile.name}
-      <span>.</span>
-    </h2>
+    <SectionHeading label="Sobre mí" title={profile.name}>
+      <span class="text-accent">.</span>
+    </SectionHeading>
     <a
       href="https://www.ulasalle.edu.pe/"
       target="_blank"
@@ -23,7 +22,7 @@ import SocialLink from "./SocialLink.astro";
       <small class="block mt-1 text-sm text-muted">Arequipa, Perú</small>
     </a>
   </div>
-  <div class="bio md:pl-10">
+  <div class="text-bio text-muted md:pl-10">
     <p>
       Soy de Arequipa, Perú<span id="age" class="text-inherit"></span>. Estudio
       Ingeniería de Software en la Universidad La Salle.

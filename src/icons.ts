@@ -4,7 +4,7 @@ import { icons } from "@iconify-json/devicon";
 export function getLogo(id: string): string {
   const logo = icons.icons[id];
   if (!logo) {
-    throw new Error("Falta el icono de " + id);
+    throw new Error(`Falta el icono de ${id}`);
   }
   return logo.body;
 }

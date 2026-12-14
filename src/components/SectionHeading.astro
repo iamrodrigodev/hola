@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  title: string;
+}
+const { label, title } = Astro.props;
+---
+
+<p class="text-xs leading-normal font-extrabold tracking-[0.2em] uppercase text-accent">
+  {label}
+</p>
+<h2 class="mt-3 text-[clamp(32px,3.4vw,48px)] leading-[1.2] font-extrabold tracking-[-0.04em] text-balance">
+  {title}
+  <slot />
+</h2>

@@ -3,22 +3,31 @@ import { profile } from "../profile.ts";
 import { Image } from "astro:assets";
 import night from "../assets/night.png";
 import SocialLink from "./SocialLink.astro";
+const imageQuality = 91;
+const mobileWidth = 640;
+const tabletWidth = 1024;
+const imageWidths = [mobileWidth, tabletWidth, night.width];
 ---
 
-<section class="hero relative isolate overflow-hidden">
+<section class="border-b border-white/5 relative isolate overflow-hidden">
   <div class="wrap">
-    <div class="intro">
+    <div
+      data-intro
+      class="relative mx-auto max-w-137.5 pt-13.5 min-[801px]:max-w-none min-[801px]:py-[clamp(85px,8vw,132px)]"
+    >
       <p class="flex items-center gap-3 text-accent font-semibold text-lg mb-3">
         <i class="w-9 h-0.5 bg-accent"></i>Hola, soy
       </p>
-      <h1 class="font-extrabold">
+      <h1 class="font-extrabold text-[clamp(31px,9.6vw,54px)] min-[801px]:text-[clamp(42px,4.7vw,66px)] tracking-[-0.04em] leading-[1.15]">
         {profile.displayName}
-        <span>.</span>
+        <span class="text-accent">.</span>
       </h1>
-      <p class="role font-bold mt-3 text-accent">{profile.role}</p>
-      <p class="bio mt-6 max-w-[29rem]">
-        Desarrollo aplicaciones web de principio a fin, desde la lógica del
-        servidor hasta los detalles de cada interfaz.
+      <p class="text-[clamp(21px,5.9vw,30px)] min-[801px]:text-[clamp(24px,2.45vw,34px)] leading-tight tracking-[-0.035em] font-bold mt-3 text-accent">
+        {profile.role}
+      </p>
+      <p class="text-bio text-muted min-[801px]:w-1/2 min-[950px]:w-[46%] mt-6 max-w-116">
+        Desarrollo aplicaciones web de principio a fin, desde la arquitectura de
+        la aplicación hasta su despliegue y mantenimiento.
       </p>
       <div class="flex gap-3 sm:gap-4 mt-8 flex-wrap">
         <SocialLink network="linkedin" />
@@ -27,12 +36,12 @@ import SocialLink from "./SocialLink.astro";
     </div>
   </div>
   <Image
-    class="art"
+    class="relative -z-10 -mt-3.75 h-auto w-full object-cover object-[55%_48%] mask-[linear-gradient(transparent,black_25%,black_78%,transparent)] min-[801px]:absolute min-[801px]:top-0 min-[801px]:right-0 min-[801px]:mt-0 min-[801px]:h-full min-[801px]:w-3/5 min-[801px]:mask-intersect min-[801px]:mask-[linear-gradient(to_right,transparent,black_38%),linear-gradient(transparent,black_15%,black_78%,transparent)] min-[1601px]:right-[calc(50%-800px)] min-[1601px]:w-240 min-[1601px]:mask-[linear-gradient(to_right,transparent,black_38%,black_78%,transparent),linear-gradient(transparent,black_15%,black_78%,transparent)]"
     src={night}
     alt="Programando frente al Misti y las luces de Arequipa"
     priority
-    quality={91}
-    widths={[640, 1024, 1536]}
+    quality={imageQuality}
+    widths={imageWidths}
     sizes="(max-width: 800px) 100vw, 60vw"
   />
 </section>

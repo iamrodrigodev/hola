@@ -1,13 +1,8 @@
-// biome-ignore lint/correctness/noNodejsModules: Playwright reads the built Azure config in Node.
-import { readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test as it } from "@playwright/test";
 import { profile } from "../src/profile.ts";
 
-const { globalHeaders }: { globalHeaders: Record<string, string> } = JSON.parse(
-  readFileSync("dist/staticwebapp.config.json", "utf8"),
-);
-
+const home = "http://127.0.0.1:8080/";
 it("Portada, filtros y accesibilidad con las cabeceras de Azure", async ({
   page,
 }, info) => {
@@ -18,15 +13,11 @@ it("Portada, filtros y accesibilidad con las cabeceras de Azure", async ({
       errors.push(message.text());
     }
   });
-  await page.route("**/*", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      headers: { ...response.headers(), ...globalHeaders },
-    });
-  });
   await page.clock.setFixedTime(new Date("2027-04-16T04:59:59Z"));
-  await page.goto("/");
+  const response = await page.goto(home);
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "default-src 'none'",
+  );
   await expect(page.locator("#age")).toContainText("22 años");
   await page.clock.setFixedTime(new Date("2027-04-16T05:00:00Z"));
   await page.reload();
@@ -39,7 +30,7 @@ it("Portada, filtros y accesibilidad con las cabeceras de Azure", async ({
     "href",
     profile.github,
   );
-  await expect(page.locator(".art")).toHaveJSProperty("complete", true);
+  await expect(page.locator("main img")).toHaveJSProperty("complete", true);
   expect(
     await page.evaluate(() => document.body.scrollWidth <= innerWidth),
   ).toBe(true);
@@ -55,17 +46,6 @@ it("Portada, filtros y accesibilidad con las cabeceras de Azure", async ({
   }
   await expect(page.locator("nav")).toBeVisible();
   await page.getByRole("link", { name: "Tecnologías", exact: true }).click();
-  for (const [name, count] of Object.entries({
-    Frameworks: 4,
-    Lenguajes: 3,
-    DevOps: 3,
-    Todas: 10,
-  })) {
-    const button = page.getByRole("button", { name });
-    await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("li:visible")).toHaveCount(count);
-  }
   await page.evaluate(async () => {
     await Promise.all(
       document.getAnimations().map((animation) => animation.finished),
@@ -77,3 +57,19 @@ it("Portada, filtros y accesibilidad con las cabeceras de Azure", async ({
   ).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+const expectedCounts = { frameworks: 4, languages: 3, devOps: 3, all: 10 };
+for (const [name, count] of [
+  ["Frameworks", expectedCounts.frameworks],
+  ["Lenguajes", expectedCounts.languages],
+  ["DevOps", expectedCounts.devOps],
+  ["Todas", expectedCounts.all],
+] as const) {
+  it(`Filtra ${name}`, async ({ page }) => {
+    await page.goto(home);
+    const button = page.getByRole("button", { name });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("li:visible")).toHaveCount(count);
+  });
+}

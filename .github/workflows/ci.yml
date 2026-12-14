@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      checksum:
+        description: SHA-256 del archivo OCI validado
+        value: ${{ jobs.image.outputs.checksum }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: ${{ matrix.task }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [lint, check, audit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tools/astro/package-lock.json
+      - if: matrix.task != 'audit'
+        run: npm ci --no-audit --no-fund
+      - if: matrix.task == 'check'
+        run: npm ci --prefix tools/astro --no-audit --no-fund
+      - run: npm run ${{ matrix.task }}
+
+  browser:
+    name: Astro y Playwright
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+
+  image:
+    name: Docker y Trivy
+    needs: [quality, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      checksum: ${{ steps.checksum.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          tags: hola:ci
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          outputs: type=oci,dest=${{ runner.temp }}/hola.tar
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=hola
+          cache-to: type=gha,mode=max,scope=hola
+      - name: Cargar la plataforma de la imagen OCI
+        run: |
+          docker run --rm --network none -v "$RUNNER_TEMP/hola.tar:/image.tar:ro" \
+            quay.io/skopeo/stable@sha256:c5902f010284019d678d13c2b2b191a001681667702d27b2a26cd0413457992d \
+            copy oci-archive:/image.tar docker-archive:/dev/stdout:hola:ci | docker load
+        shell: bash
+      - name: Verificar usuario, salud y respuesta HTTP
+        run: |
+          id=$(docker run -d --read-only --cap-drop ALL --security-opt no-new-privileges \
+            -p 127.0.0.1:8080:8080 hola:ci)
+          trap 'docker rm -f "$id"' EXIT
+          docker exec "$id" /bin/node -e 'if (process.getuid() !== 10001) process.exit(1)'
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ -o /dev/null
+          for i in {1..30}; do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' "$id")" = healthy ]; then exit 0; fi
+            sleep 2
+          done
+          docker logs "$id"
+          exit 1
+        shell: bash
+      - name: Bloquear vulnerabilidades altas o críticas
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          image-ref: hola:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      - id: checksum
+        if: github.event_name == 'push'
+        run: echo "sha256=$(sha256sum "$RUNNER_TEMP/hola.tar" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push'
+        with:
+          name: hola-oci-${{ github.sha }}
+          path: ${{ runner.temp }}/hola.tar
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true

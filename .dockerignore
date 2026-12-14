@@ -1,6 +1,6 @@
 **
 !Dockerfile
-!nginx.conf
+!server.mts
 !package.json
 !package-lock.json
 !astro.config.mjs
@@ -9,7 +9,8 @@
 !src/**
 !public/
 !public/**
-public/staticwebapp.config.json
+
 **/.env*
 **/*.pem
 **/*.key
+

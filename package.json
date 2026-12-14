@@ -17,7 +17,7 @@
     "preview": "astro preview",
     "check": "astro sync && tsc -p tsconfig.strict.json && node tools/astro/node_modules/@astrojs/check/bin/astro-check.js --minimumFailingSeverity hint",
     "format": "prettier --plugin prettier-plugin-astro --write \"src/**/*.astro\" && biome check --write",
-    "lint": "biome check --error-on-warnings --diagnostic-level=warn && prettier --plugin prettier-plugin-astro --check \"src/**/*.astro\"",
+    "lint": "biome check --error-on-warnings && prettier --plugin prettier-plugin-astro --check \"src/**/*.astro\"",
     "test": "playwright test",
     "audit": "npm audit --audit-level=low && npm audit --prefix tools/astro --audit-level=low",
     "verify": "npm run lint && npm run check && npm run build && npm test && npm run audit"

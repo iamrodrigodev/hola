@@ -7,7 +7,10 @@ import "../style.css";
 ---
 
 <!doctype html>
-<html lang="es">
+<html
+  lang="es"
+  class="scheme-dark scroll-pt-18 md:scroll-pt-21 motion-safe:scroll-smooth [scrollbar-color:#41545b_var(--color-night)]"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,7 +21,10 @@ import "../style.css";
     <link rel="icon" href="/icon.svg" />
     <title>{profile.name} · {profile.role}</title>
   </head>
-  <body id="inicio">
+  <body
+    id="inicio"
+    class="bg-night font-sans text-[#f6f9fb] selection:bg-[#91cbff] selection:text-night **:focus-visible:outline-3 **:focus-visible:outline-offset-4 **:focus-visible:outline-accent"
+  >
     <Header />
     <main>
       <slot />

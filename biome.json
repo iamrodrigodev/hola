@@ -8,7 +8,8 @@
       "*.mjs",
       "*.json",
       "public/*.json",
-      "!!package-lock.json"
+      "!!package-lock.json",
+      "server.mts"
     ]
   },
   "formatter": { "indentStyle": "space", "enabled": true },
@@ -16,7 +17,11 @@
   "css": { "parser": { "tailwindDirectives": true } },
   "linter": {
     "enabled": true,
-    "rules": { "preset": "all", "security": { "noSecrets": "error" } }
+    "rules": {
+      "preset": "all",
+      "security": { "noSecrets": "error" },
+      "style": { "noDefaultExport": "error" }
+    }
   },
   "overrides": [
     {
@@ -40,6 +45,27 @@
     {
       "includes": ["src/layouts/Layout.astro"],
       "linter": { "rules": { "performance": { "noSyncScripts": "off" } } }
+    },
+    {
+      "includes": ["server.mts"],
+      "linter": { "rules": { "correctness": { "noNodejsModules": "off" } } }
+    },
+    {
+      "includes": ["src/components/*.astro", "src/layouts/*.astro"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": {
+              "level": "error",
+              "options": { "filenameCases": ["PascalCase"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["astro.config.mjs", "playwright.config.ts"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     }
   ]
 }
