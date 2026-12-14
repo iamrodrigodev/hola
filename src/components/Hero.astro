@@ -32,7 +32,7 @@ const imageWidths = [mobileWidth, tabletWidth, night.width];
       </div>
     </div>
   </div>
-  <div class="relative -z-10 -mt-3.75 w-full motion-safe:animate-hero-art mask-[linear-gradient(transparent,black_25%,black_78%,transparent)] min-[801px]:absolute min-[801px]:top-0 min-[801px]:right-0 min-[801px]:mt-0 min-[801px]:h-full min-[801px]:w-3/5 min-[801px]:mask-intersect min-[801px]:mask-[linear-gradient(to_right,transparent,black_38%),linear-gradient(transparent,black_15%,black_78%,transparent)] min-[1601px]:right-[calc(50%-800px)] min-[1601px]:w-240 min-[1601px]:mask-[linear-gradient(to_right,transparent,black_38%,black_78%,transparent),linear-gradient(transparent,black_15%,black_78%,transparent)] aspect-3/2 overflow-hidden [container-type:size]">
+  <div class="relative -z-10 -mt-3.75 w-full motion-safe:animate-hero-art mask-[linear-gradient(transparent,black_25%,black_78%,transparent)] min-[801px]:absolute min-[801px]:top-0 min-[801px]:right-0 min-[801px]:mt-0 min-[801px]:h-full min-[801px]:w-3/5 min-[801px]:mask-intersect min-[801px]:mask-[linear-gradient(to_right,transparent,black_38%),linear-gradient(transparent,black_15%,black_78%,transparent)] min-[1601px]:right-[calc(50%-800px)] min-[1601px]:w-240 min-[1601px]:mask-[linear-gradient(to_right,transparent,black_38%,black_78%,transparent),linear-gradient(transparent,black_15%,black_78%,transparent)] aspect-3/2 overflow-hidden @container-size">
     <Image
       class="absolute inset-0 size-full object-cover object-[55%_48%]"
       src={night}
@@ -48,7 +48,9 @@ const imageWidths = [mobileWidth, tabletWidth, night.width];
     >
       <span class="absolute inset-x-0 top-0 h-3/5 bg-[radial-gradient(ellipse_at_65%_30%,rgba(110,190,255,0.24),transparent_64%)] animate-sky-haze"></span>
       <span class="absolute size-16 -translate-1/2 rounded-full bg-[radial-gradient(circle,rgba(170,220,255,0.5),transparent_68%)] left-[calc(55%+max(26.6cqw,39.9cqh))] top-[calc(48%-max(20.87cqw,31.3cqh))] animate-moon-glow"></span>
-      <span class="absolute top-[15%] left-[62%] h-px w-14 rotate-[-26deg] bg-linear-to-r from-sky-200 to-transparent opacity-0 animate-sky-trail"></span>
+      <span class="absolute top-[15%] left-[62%] h-px w-[clamp(32px,9cqw,80px)] rotate-[-26.5deg] bg-linear-to-r from-white via-sky-300/60 to-transparent opacity-0 animate-sky-trail">
+        <span class="absolute top-1/2 left-0 size-0.75 -translate-y-1/2 rounded-full bg-white shadow-[0_0_7px_2px_#7dd3fc]"></span>
+      </span>
     </div>
   </div>
 </section>
