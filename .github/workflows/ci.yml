@@ -86,9 +86,12 @@ jobs:
           cache-to: type=gha,mode=max,scope=hola
       - name: Cargar la plataforma de la imagen OCI
         run: |
+          mkdir "$RUNNER_TEMP/scan"
           docker run --rm --network none -v "$RUNNER_TEMP/hola.tar:/image.tar:ro" \
+            -v "$RUNNER_TEMP/scan:/scan" \
             quay.io/skopeo/stable@sha256:c5902f010284019d678d13c2b2b191a001681667702d27b2a26cd0413457992d \
-            copy oci-archive:/image.tar docker-archive:/dev/stdout:hola:ci | docker load
+            copy oci-archive:/image.tar docker-archive:/scan/docker.tar:hola:ci
+          docker load --input "$RUNNER_TEMP/scan/docker.tar"
         shell: bash
       - name: Verificar usuario, salud y respuesta HTTP
         run: |
@@ -96,22 +99,32 @@ jobs:
             -p 127.0.0.1:8080:8080 hola:ci)
           trap 'docker rm -f "$id"' EXIT
           docker exec "$id" /bin/node -e 'if (process.getuid() !== 10001) process.exit(1)'
-          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ -o /dev/null
-          for i in {1..30}; do
-            if [ "$(docker inspect -f '{{.State.Health.Status}}' "$id")" = healthy ]; then exit 0; fi
+          for _ in {1..30}; do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' "$id")" = healthy ]; then
+              curl -fsS http://127.0.0.1:8080/ -o /dev/null
+              exit 0
+            fi
             sleep 2
           done
           docker logs "$id"
           exit 1
         shell: bash
-      - name: Bloquear vulnerabilidades altas o críticas
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.77.0
-          image-ref: hola:ci
-          scanners: vuln
-          severity: HIGH,CRITICAL
-          exit-code: '1'
+      - name: Analizar bibliotecas de Alpine y contenido final con Trivy
+        shell: bash
+        env:
+          TRIVY: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 # 0.77.0
+        run: |
+          # La imagen scratch no contiene la base de datos de paquetes de Alpine.
+          runtime=$(awk '$1=="FROM" && $4=="runtime" {print $2}' Dockerfile)
+          test -n "$runtime"
+          docker run --rm -v "$RUNNER_TEMP/scan:/scan" "$TRIVY" image \
+            --cache-dir /scan/cache --image-src remote --scanners vuln --pkg-types os \
+            --severity HIGH,CRITICAL --exit-code 1 --no-progress \
+            --format json --output /scan/alpine.json "$runtime"
+          jq -e 'any(.Results[]; .Class == "os-pkgs")' "$RUNNER_TEMP/scan/alpine.json"
+          docker run --rm -v "$RUNNER_TEMP/scan:/scan" "$TRIVY" image \
+            --cache-dir /scan/cache --skip-db-update --input /scan/docker.tar \
+            --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1 --no-progress
       - id: checksum
         if: github.event_name == 'push'
         run: echo "sha256=$(sha256sum "$RUNNER_TEMP/hola.tar" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
