@@ -4,7 +4,7 @@
   --color-night: rgb(7 15 25);
   --color-accent: rgb(98 183 255);
   --color-muted: rgb(172 185 197);
-  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --text-bio: clamp(16px, 1.28vw, 18px);
   --text-bio--line-height: 1.8;
 }

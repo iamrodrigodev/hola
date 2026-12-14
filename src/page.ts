@@ -1,6 +1,6 @@
 import { ageInPeru } from "./scripts/age.ts";
 import { setupFilters } from "./scripts/filters.ts";
-import { reveal } from "./scripts/motion.ts";
+import { reveal, revealOnScroll } from "./scripts/motion.ts";
 import { setupNavigation } from "./scripts/navigation.ts";
 
 const menu = document.querySelector("#menu");
@@ -13,6 +13,7 @@ if (skills instanceof HTMLElement) {
   setupFilters(skills);
 }
 reveal(document.querySelectorAll("[data-intro] > *"));
+revealOnScroll(document.querySelectorAll("#tecnologias, #sobre-mi"));
 
 function renderAge(): void {
   const age = document.querySelector("#age");
