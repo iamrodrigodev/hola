@@ -1,0 +1,15 @@
+---
+import { profile } from "../profile.ts";
+import { ArrowUp } from "@lucide/astro";
+---
+
+<footer class="wrap border-t border-white/10 text-muted flex justify-between items-center text-sm py-5">
+  © {new Date().getFullYear()} {profile.name}
+  <a
+    class="grid place-items-center size-11 hover:text-accent"
+    href="#inicio"
+    aria-label="Volver al inicio"
+  >
+    <ArrowUp size={20} />
+  </a>
+</footer>

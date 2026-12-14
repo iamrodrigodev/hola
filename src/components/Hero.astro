@@ -1,0 +1,38 @@
+---
+import { profile } from "../profile.ts";
+import { Image } from "astro:assets";
+import night from "../assets/night.png";
+import SocialLink from "./SocialLink.astro";
+---
+
+<section class="hero relative isolate overflow-hidden">
+  <div class="wrap">
+    <div class="intro">
+      <p class="flex items-center gap-3 text-accent font-semibold text-lg mb-3">
+        <i class="w-9 h-0.5 bg-accent"></i>Hola, soy
+      </p>
+      <h1 class="font-extrabold">
+        {profile.displayName}
+        <span>.</span>
+      </h1>
+      <p class="role font-bold mt-3 text-accent">{profile.role}</p>
+      <p class="bio mt-6 max-w-[29rem]">
+        Desarrollo aplicaciones web de principio a fin, desde la lógica del
+        servidor hasta los detalles de cada interfaz.
+      </p>
+      <div class="flex gap-3 sm:gap-4 mt-8 flex-wrap">
+        <SocialLink network="linkedin" />
+        <SocialLink network="github" />
+      </div>
+    </div>
+  </div>
+  <Image
+    class="art"
+    src={night}
+    alt="Programando frente al Misti y las luces de Arequipa"
+    priority
+    quality={91}
+    widths={[640, 1024, 1536]}
+    sizes="(max-width: 800px) 100vw, 60vw"
+  />
+</section>

@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!nginx.conf
+!package.json
+!package-lock.json
+!astro.config.mjs
+!tsconfig.json
+!src/
+!src/**
+!public/
+!public/**
+public/staticwebapp.config.json
+**/.env*
+**/*.pem
+**/*.key

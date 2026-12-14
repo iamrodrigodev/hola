@@ -1,0 +1,39 @@
+---
+import { profile } from "../profile.ts";
+import SocialLink from "./SocialLink.astro";
+---
+
+<section
+  id="sobre-mi"
+  class="wrap border-t border-white/10 py-18 grid md:grid-cols-[2fr_3fr] gap-7"
+>
+  <div>
+    <p class="label">Sobre mí</p>
+    <h2>
+      {profile.name}
+      <span>.</span>
+    </h2>
+    <a
+      href="https://www.ulasalle.edu.pe/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="mt-6 inline-block text-left hover:text-accent"
+    >
+      <strong class="block">Universidad La Salle</strong>
+      <small class="block mt-1 text-sm text-muted">Arequipa, Perú</small>
+    </a>
+  </div>
+  <div class="bio md:pl-10">
+    <p>
+      Soy de Arequipa, Perú<span id="age" class="text-inherit"></span>. Estudio
+      Ingeniería de Software en la Universidad La Salle.
+    </p>
+    <p class="mt-4">
+      Actualmente trabajo como desarrollador full stack y también me desempeño
+      en arquitectura de software y DevOps.
+    </p>
+    <SocialLink network="linkedin" variant="text">
+      Hablemos en LinkedIn
+    </SocialLink>
+  </div>
+</section>

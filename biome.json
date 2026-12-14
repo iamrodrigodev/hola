@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "src/**",
+      "tests/**",
+      "*.ts",
+      "*.mjs",
+      "*.json",
+      "public/*.json",
+      "!!package-lock.json"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "enabled": true },
+  "html": { "experimentalFullSupportEnabled": true },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": {
+    "enabled": true,
+    "rules": { "preset": "all", "security": { "noSecrets": "error" } }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.astro"],
+      "formatter": { "enabled": false },
+      "assist": { "enabled": false }
+    },
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUnknownAttribute": {
+              "level": "error",
+              "options": { "ignore": ["class", "class:list", "set:html"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/layouts/Layout.astro"],
+      "linter": { "rules": { "performance": { "noSyncScripts": "off" } } }
+    }
+  ]
+}

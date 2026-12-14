@@ -1,0 +1,39 @@
+---
+import { profile } from "../profile.ts";
+import { CodeXml, Menu, X } from "@lucide/astro";
+---
+
+<header class="sticky top-0 z-20 border-b border-white/7 bg-night/95 backdrop-blur-md">
+  <div class="wrap flex items-center justify-between h-18 md:h-21">
+    <a
+      href="#inicio"
+      class="flex items-center text-xl tracking-tight font-extrabold"
+    >
+      <CodeXml class="text-accent mr-2" size={31} />
+      <strong>
+        {profile.brand.split(".")[0]}
+        <span>.dev</span>
+      </strong>
+    </a>
+    <button
+      type="button"
+      id="menu"
+      class="md:hidden grid size-11 place-items-center order-last"
+      aria-label="Menú"
+      aria-controls="nav"
+      aria-expanded="false"
+    >
+      <Menu />
+      <X />
+    </button>
+    <nav
+      id="nav"
+      aria-label="Principal"
+      class="text-sm font-semibold text-muted"
+    >
+      <a href="#inicio">Inicio</a>
+      <a href="#tecnologias">Tecnologías</a>
+      <a href="#sobre-mi">Sobre mí</a>
+    </nav>
+  </div>
+</header>
