@@ -3,6 +3,21 @@ import { setupFilters } from "./scripts/filters.ts";
 import { reveal, revealOnScroll } from "./scripts/motion.ts";
 import { setupNavigation } from "./scripts/navigation.ts";
 
+const fontStylesheet = document.querySelector<HTMLLinkElement>("#google-fonts");
+if (fontStylesheet) {
+  function applyFont(): void {
+    if (!fontStylesheet) {
+      return;
+    }
+    fontStylesheet.media = "all";
+  }
+  if (fontStylesheet.sheet) {
+    applyFont();
+  } else {
+    fontStylesheet.addEventListener("load", applyFont, { once: true });
+  }
+}
+
 const menu = document.querySelector("#menu");
 const nav = document.querySelector("nav");
 const skills = document.querySelector("#tecnologias");
@@ -12,8 +27,13 @@ if (menu instanceof HTMLButtonElement && nav instanceof HTMLElement) {
 if (skills instanceof HTMLElement) {
   setupFilters(skills);
 }
-reveal(document.querySelectorAll("[data-intro] > *"));
-revealOnScroll(document.querySelectorAll("#tecnologias, #sobre-mi"));
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    reveal(document.querySelectorAll("[data-intro] > *"), "intro");
+    reveal(document.querySelectorAll("[data-hero-art]"), "image");
+    revealOnScroll(document.querySelectorAll("#tecnologias, #sobre-mi"));
+  });
+});
 
 function renderAge(): void {
   const age = document.querySelector("#age");
