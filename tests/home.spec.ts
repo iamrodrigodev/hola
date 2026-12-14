@@ -47,7 +47,7 @@ it("Portada, filtros y accesibilidad con las cabeceras de Azure", async ({
   await expect(page.locator("nav")).toBeVisible();
   await page.getByRole("link", { name: "Tecnologías", exact: true }).click();
   await page.evaluate(async () => {
-    await Promise.all(
+    await Promise.allSettled(
       document.getAnimations().map((animation) => animation.finished),
     );
   });

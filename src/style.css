@@ -7,31 +7,9 @@
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --text-bio: clamp(16px, 1.28vw, 18px);
   --text-bio--line-height: 1.8;
-  --animate-hero-ink: hero-ink 780ms ease-out both;
-  --animate-hero-line: hero-line 980ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-moon-glow: moon-glow 4.8s ease-in-out both;
   --animate-sky-trail: sky-trail 1.45s linear 1.6s both;
   --animate-sky-haze: sky-haze 4.8s ease-in-out both;
-
-  @keyframes hero-ink {
-    from {
-      opacity: 0.6;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes hero-line {
-    from {
-      scale: 0.2 1;
-      opacity: 0.35;
-    }
-    to {
-      scale: 1;
-      opacity: 1;
-    }
-  }
 
   @keyframes sky-haze {
     from {
@@ -82,4 +60,18 @@
 
 @utility wrap {
   @apply mx-auto w-9/10 max-w-290 min-[950px]:w-[86%];
+}
+
+/* Hidden until motion.ts starts the entrance; the failsafe shows it if the script never runs. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-enter]:not([data-ready]) {
+    opacity: 0;
+    animation: enter-failsafe 1ms 3s forwards;
+  }
+
+  @keyframes enter-failsafe {
+    to {
+      opacity: 1;
+    }
+  }
 }
