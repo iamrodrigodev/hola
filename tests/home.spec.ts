@@ -58,18 +58,19 @@ it("Portada, filtros y accesibilidad con las cabeceras de Azure", async ({
   expect(errors).toEqual([]);
 });
 
-const expectedCounts = { frameworks: 4, languages: 3, devOps: 3, all: 10 };
-for (const [name, count] of [
-  ["Frameworks", expectedCounts.frameworks],
-  ["Lenguajes", expectedCounts.languages],
-  ["DevOps", expectedCounts.devOps],
-  ["Todas", expectedCounts.all],
-] as const) {
+const categories = [
+  ["Frameworks", ["Spring", "Angular", "Next.js"]],
+  ["Librerías", ["React"]],
+  ["Lenguajes", ["TypeScript", "Java", "Go"]],
+  ["DevOps", ["Git", "GitHub", "Microsoft Azure"]],
+] as const;
+const all = categories.flatMap(([, names]) => [...names]);
+for (const [name, names] of [...categories, ["Todas", all] as const]) {
   it(`Filtra ${name}`, async ({ page }) => {
     await page.goto(home);
     const button = page.getByRole("button", { name });
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("li:visible")).toHaveCount(count);
+    await expect(page.locator("li:visible")).toHaveText([...names]);
   });
 }

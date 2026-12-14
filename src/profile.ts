@@ -13,9 +13,12 @@ export const groups = [
     entries: [
       ["Spring", "spring"],
       ["Angular", "angular"],
-      ["React", "react"],
       ["Next.js", "nextjs"],
     ],
+  },
+  {
+    category: "Librerías",
+    entries: [["React", "react"]],
   },
   {
     category: "Lenguajes",

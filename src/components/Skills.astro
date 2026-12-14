@@ -8,14 +8,8 @@ import { getLogo } from "../icons.ts";
   <SectionHeading label="Habilidades técnicas" title="Tecnologías que ">
     <span class="text-accent">domino</span>
   </SectionHeading>
-  <fieldset
-    hidden
-    id="filters"
-    class="mt-7"
-
-    aria-label="Filtrar tecnologías"
-  >
-    <div class="inline-flex flex-wrap justify-center gap-1 sm:gap-3">
+  <fieldset hidden id="filters" class="mt-7" aria-label="Filtrar tecnologías">
+    <div class="inline-flex flex-wrap justify-center gap-1 max-[440px]:max-w-67 sm:gap-3">
       {["", ...groups.map((group) => group.category)].map((name, i) => (
         <button
           type="button"

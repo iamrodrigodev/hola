@@ -20,11 +20,11 @@ const arrowSize = 17;
     "inline-flex items-center font-bold",
     {
       "gap-2 text-accent mt-5 min-h-11 hover:underline": variant === "text",
-      "justify-center gap-1.75 md:gap-2.5 min-h-12.5 px-[clamp(9px,3.5vw,20px)] md:px-5.5 text-[13px] md:text-sm rounded-[10px] motion-safe:transition-colors duration-200":
+      "min-h-12.5 justify-center gap-2 rounded-[10px] border px-2 text-[13px] sm:gap-2.5 sm:text-sm motion-safe:transition-colors motion-safe:duration-150":
         variant === "button",
-      "bg-accent text-[#041525] hover:bg-[#9ed6ff]":
+      "border-transparent bg-accent text-night hover:bg-[#88c9ff] active:bg-[#4da9f8]":
         variant === "button" && linkedin,
-      "border border-[#39434b] bg-[#11181e] hover:border-accent hover:bg-[#112942]":
+      "border-muted/55 bg-white/5 hover:border-muted/80 hover:bg-white/10 active:bg-white/15":
         variant === "button" && !linkedin,
     },
   ]}
@@ -32,8 +32,8 @@ const arrowSize = 17;
   {variant === "button" && linkedin && (
     <svg
       viewBox="0 0 24 24"
-      width="19"
-      height="19"
+      width="20"
+      height="20"
       fill="currentColor"
       aria-hidden="true"
     >
