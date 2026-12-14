@@ -1,6 +1,6 @@
 import { ageInPeru } from "./scripts/age.ts";
 import { setupFilters } from "./scripts/filters.ts";
-import { reveal, revealOnScroll } from "./scripts/motion.ts";
+import { revealOnScroll } from "./scripts/motion.ts";
 import { setupNavigation } from "./scripts/navigation.ts";
 
 const fontStylesheet = document.querySelector<HTMLLinkElement>("#google-fonts");
@@ -27,13 +27,7 @@ if (menu instanceof HTMLButtonElement && nav instanceof HTMLElement) {
 if (skills instanceof HTMLElement) {
   setupFilters(skills);
 }
-requestAnimationFrame(() => {
-  requestAnimationFrame(() => {
-    reveal(document.querySelectorAll("[data-intro] > *"), "intro");
-    reveal(document.querySelectorAll("[data-hero-art]"), "image");
-    revealOnScroll(document.querySelectorAll("#tecnologias, #sobre-mi"));
-  });
-});
+revealOnScroll(document.querySelectorAll("#tecnologias, #sobre-mi"));
 
 function renderAge(): void {
   const age = document.querySelector("#age");
