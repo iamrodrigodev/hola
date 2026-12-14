@@ -61,7 +61,6 @@ jobs:
 
   image:
     name: Docker y Trivy
-    needs: [quality, browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -70,8 +69,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Preparar directorio de análisis
+        run: mkdir "$RUNNER_TEMP/scan"
+      - name: Construir localmente para las pruebas
+        if: github.event_name != 'push'
+        run: |
+          docker build --load --platform linux/amd64 -t hola:ci .
+          docker save -o "$RUNNER_TEMP/scan/docker.tar" hola:ci
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        if: github.event_name == 'push'
+      - name: Construir el paquete OCI para GHCR
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           platforms: linux/amd64
@@ -82,33 +91,19 @@ jobs:
           outputs: type=oci,dest=${{ runner.temp }}/hola.tar
           provenance: mode=max
           sbom: true
-          cache-from: type=gha,scope=hola
-          cache-to: type=gha,mode=max,scope=hola
       - name: Cargar la plataforma de la imagen OCI
+        if: github.event_name == 'push'
         run: |
-          mkdir "$RUNNER_TEMP/scan"
           docker run --rm --network none -v "$RUNNER_TEMP/hola.tar:/image.tar:ro" \
             -v "$RUNNER_TEMP/scan:/scan" \
             quay.io/skopeo/stable@sha256:c5902f010284019d678d13c2b2b191a001681667702d27b2a26cd0413457992d \
             copy oci-archive:/image.tar docker-archive:/scan/docker.tar:hola:ci
           docker load --input "$RUNNER_TEMP/scan/docker.tar"
         shell: bash
-      - name: Verificar usuario, salud y respuesta HTTP
+      - name: Arrancar el contenedor mientras Trivy analiza la imagen
         run: |
-          id=$(docker run -d --read-only --cap-drop ALL --security-opt no-new-privileges \
-            -p 127.0.0.1:8080:8080 hola:ci)
-          trap 'docker rm -f "$id"' EXIT
-          docker exec "$id" /bin/node -e 'if (process.getuid() !== 10001) process.exit(1)'
-          for _ in {1..30}; do
-            if [ "$(docker inspect -f '{{.State.Health.Status}}' "$id")" = healthy ]; then
-              curl -fsS http://127.0.0.1:8080/ -o /dev/null
-              exit 0
-            fi
-            sleep 2
-          done
-          docker logs "$id"
-          exit 1
-        shell: bash
+          docker run -d --name hola-test --read-only --cap-drop ALL --security-opt no-new-privileges \
+            -p 127.0.0.1:8080:8080 hola:ci
       - name: Analizar bibliotecas de Alpine y contenido final con Trivy
         shell: bash
         env:
@@ -125,6 +120,18 @@ jobs:
           docker run --rm -v "$RUNNER_TEMP/scan:/scan" "$TRIVY" image \
             --cache-dir /scan/cache --skip-db-update --input /scan/docker.tar \
             --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1 --no-progress
+      - name: Verificar usuario, salud y respuesta HTTP
+        run: |
+          trap 'docker logs hola-test' ERR
+          for _ in {1..15}; do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' hola-test)" = healthy ]; then break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' hola-test)" != true ]; then break; fi
+            sleep 1
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' hola-test)" = healthy
+          docker exec hola-test /bin/node -e 'if (process.getuid() !== 10001) process.exit(1)'
+          curl -fsS http://127.0.0.1:8080/ -o /dev/null
+        shell: bash
       - id: checksum
         if: github.event_name == 'push'
         run: echo "sha256=$(sha256sum "$RUNNER_TEMP/hola.tar" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
