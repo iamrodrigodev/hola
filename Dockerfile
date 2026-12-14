@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS build
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS build
 
 WORKDIR /home/node
 USER node
@@ -12,7 +12,7 @@ COPY --chown=node:node src/ ./src/
 COPY --chown=node:node public/ ./public/
 RUN --network=none npm run build
 
-FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS runtime
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS runtime
 RUN addgroup -S -g 10001 app && adduser -S -D -H -u 10001 -G app -s /sbin/nologin app \
     && mkdir -p /runtime/etc /runtime/lib /runtime/bin \
     && grep '^app:' /etc/passwd > /runtime/etc/passwd \
