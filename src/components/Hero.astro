@@ -11,10 +11,7 @@ const imageWidths = [mobileWidth, tabletWidth, night.width];
 
 <section class="border-b border-white/5 relative isolate overflow-hidden">
   <div class="wrap">
-    <div
-      data-intro
-      class="relative mx-auto max-w-137.5 pt-13.5 min-[801px]:max-w-none min-[801px]:py-[clamp(85px,8vw,132px)]"
-    >
+    <div class="relative mx-auto max-w-137.5 pt-13.5 motion-safe:animate-hero-enter min-[801px]:max-w-none min-[801px]:py-[clamp(85px,8vw,132px)]">
       <p class="flex items-center gap-3 text-accent font-semibold text-lg mb-3">
         <i class="w-9 h-0.5 bg-accent"></i>Hola, soy
       </p>
@@ -36,7 +33,6 @@ const imageWidths = [mobileWidth, tabletWidth, night.width];
     </div>
   </div>
   <Image
-    data-hero-art
     class="relative -z-10 -mt-3.75 h-auto w-full object-cover object-[55%_48%] mask-[linear-gradient(transparent,black_25%,black_78%,transparent)] min-[801px]:absolute min-[801px]:top-0 min-[801px]:right-0 min-[801px]:mt-0 min-[801px]:h-full min-[801px]:w-3/5 min-[801px]:mask-intersect min-[801px]:mask-[linear-gradient(to_right,transparent,black_38%),linear-gradient(transparent,black_15%,black_78%,transparent)] min-[1601px]:right-[calc(50%-800px)] min-[1601px]:w-240 min-[1601px]:mask-[linear-gradient(to_right,transparent,black_38%,black_78%,transparent),linear-gradient(transparent,black_15%,black_78%,transparent)]"
     src={night}
     alt="Programando frente al Misti y las luces de Arequipa"
