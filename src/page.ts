@@ -27,7 +27,9 @@ if (menu instanceof HTMLButtonElement && nav instanceof HTMLElement) {
 if (skills instanceof HTMLElement) {
   setupFilters(skills);
 }
-revealOnScroll(document.querySelectorAll("#tecnologias, #sobre-mi"));
+revealOnScroll(
+  document.querySelectorAll("#tecnologias [data-group], #sobre-mi > *"),
+);
 
 function renderAge(): void {
   const age = document.querySelector("#age");

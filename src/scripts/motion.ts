@@ -20,19 +20,25 @@ export function reveal(elements: Iterable<Element>): void {
   }
 }
 
-export function revealOnScroll(sections: Iterable<Element>): void {
+export function revealOnScroll(elements: Iterable<Element>): void {
   if (preference.matches) {
     return;
   }
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        observer.unobserve(entry.target);
-        reveal(entry.target.children);
+  const visibleFraction = 0.25;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visible: Element[] = [];
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= visibleFraction) {
+          observer.unobserve(entry.target);
+          visible.push(entry.target);
+        }
       }
-    }
-  });
-  for (const section of sections) {
-    observer.observe(section);
+      reveal(visible);
+    },
+    { threshold: visibleFraction },
+  );
+  for (const element of elements) {
+    observer.observe(element);
   }
 }
